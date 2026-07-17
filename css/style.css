@@ -1,0 +1,836 @@
+/* ============================================================
+   DESIGN TOKENS
+   Palette inspired by washi paper + ink, and the white spider lily
+   (her favorite flower) as the recurring motif, with a nod to the
+   Shirakawa-go countryside reference in the crossword.
+   ============================================================ */
+:root {
+  --paper: #f6f0e6;
+  --paper-deep: #efe6d6;
+  --ink: #2b2320;
+  --wine: #7a2039;
+  --wine-deep: #5c1729;
+  --rose: #d97a93;
+  --rose-soft: #f0c9d3;
+  --gold: #c9a15a;
+  --sage: #6b7a5e;
+  --cream-card: #fffaf2;
+
+  --font-display: "Cormorant Garamond", "Playfair Display", serif;
+  --font-script: "Caveat", cursive;
+  --font-body: "Work Sans", "Poppins", sans-serif;
+
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+
+  --shadow-soft: 0 12px 30px rgba(43, 35, 32, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+/* ============================================================
+   APP SHELL — full-viewport pages, swapped in place, no reload
+   ============================================================ */
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: none;
+  flex-direction: column;
+}
+
+.page.is-active {
+  display: flex;
+}
+
+/* Fade + rise on page switch, eased like a settling motion rather
+   than a linear slide */
+.page.is-active {
+  animation: pageIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page.is-active { animation: none; }
+}
+
+/* ============================================================
+   BACK BUTTON — shared across all inner pages (no navbar, per spec)
+   ============================================================ */
+.back-btn {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 18px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(246, 240, 230, 0.85);
+  backdrop-filter: blur(6px);
+  align-self: flex-start;
+}
+
+.back-btn::before {
+  content: "\2190";
+  font-size: 1rem;
+}
+
+/* ============================================================
+   SHARED UI
+   ============================================================ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--wine);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn-primary:active { transform: scale(0.97); background: var(--wine-deep); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--wine);
+  font-weight: 600;
+}
+
+/* Ink-brush style divider used as the site's recurring signature rule */
+.ink-divider {
+  width: 64px;
+  height: 6px;
+  margin: 18px 0;
+  background: var(--wine);
+  border-radius: 3px;
+  clip-path: polygon(0% 40%, 100% 0%, 100% 60%, 0% 100%);
+}
+
+/* ============================================================
+   HOME PAGE
+   ============================================================ */
+.hero {
+  position: relative;
+  flex: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 28px 60px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(201, 161, 90, 0.16), transparent 55%),
+    var(--paper);
+}
+
+.hero-lily {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-brand {
+  position: relative;
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  color: var(--wine);
+  margin: 0 0 6px;
+}
+
+.hero-title {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3.1rem;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+
+.hero-suffix {
+  color: var(--wine);
+  font-style: italic;
+}
+
+.hero-subline {
+  position: relative;
+  margin: 22px 0 0;
+  font-size: 0.95rem;
+  color: rgba(43, 35, 32, 0.65);
+  max-width: 260px;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(43, 35, 32, 0.5);
+}
+
+.scroll-hint-line {
+  width: 1px;
+  height: 26px;
+  background: rgba(43, 35, 32, 0.35);
+  animation: scrollPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(1); opacity: 0.4; }
+  50% { transform: scaleY(1.3); opacity: 1; }
+}
+
+/* Tile grid — 2x2 on mobile, side by side like the reference site
+   instead of one long vertical stack */
+.tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--paper);
+  cursor: pointer;
+  transition: filter 0.25s ease;
+}
+
+.tile:active { filter: brightness(0.92); }
+
+.tile-icon {
+  color: var(--paper);
+  opacity: 0.92;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tile-icon svg { width: 42px; }
+.tile:active .tile-icon { transform: scale(0.88); }
+
+.tile-label {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.tile-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(43, 35, 32, 0.28);
+  color: var(--paper);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.tile-btn:active { transform: scale(0.94); background: rgba(43, 35, 32, 0.4); }
+
+@media (min-width: 400px) {
+  .tile-icon svg { width: 52px; }
+  .tile-label { font-size: 1.7rem; }
+  .tile-btn { padding: 12px 26px; font-size: 0.75rem; }
+}
+
+.tile-letter   { background: #b9aca2; color: var(--ink); }
+.tile-letter .tile-icon,
+.tile-letter .tile-btn { color: var(--ink); }
+.tile-letter .tile-btn { background: rgba(43,35,32,0.15); }
+
+.tile-coupon   { background: var(--rose-soft); color: var(--ink); }
+.tile-coupon .tile-icon,
+.tile-coupon .tile-btn { color: var(--ink); }
+.tile-coupon .tile-btn { background: rgba(43,35,32,0.15); }
+
+.tile-cake     { background: var(--rose); }
+.tile-crossword{ background: var(--wine-deep); }
+
+/* ============================================================
+   LETTER PAGE
+   ============================================================ */
+.letter-scene {
+  flex: 1;
+  background: linear-gradient(180deg, var(--wine-deep), var(--wine));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 20px 60px;
+}
+
+.letter-paper {
+  width: 100%;
+  max-width: 440px;
+  background: var(--cream-card);
+  border-radius: 4px;
+  box-shadow: var(--shadow-soft);
+  padding: 36px 28px 40px;
+  position: relative;
+  background-image:
+    linear-gradient(rgba(43,35,32,0.05) 1px, transparent 1px);
+  background-size: 100% 34px;
+}
+
+.letter-dateline {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wine);
+  margin: 0 0 20px;
+}
+
+.letter-to,
+.letter-p,
+.letter-signoff {
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+  line-height: 34px;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.letter-p { margin-bottom: 14px; }
+
+.letter-signoff {
+  margin-top: 20px;
+  color: var(--wine);
+}
+
+.letter-signoff span { font-size: 1.7rem; }
+
+/* ============================================================
+   COUPON PAGE
+   ============================================================ */
+.coupon-gate {
+  flex: 1;
+  padding: 8px 24px 60px;
+}
+
+.coupon-hero {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.6rem;
+  line-height: 1.05;
+  margin: 4px 0 24px;
+}
+
+.coupon-terms-heading {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin: 0 0 10px;
+}
+
+.coupon-terms-body {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: rgba(43, 35, 32, 0.78);
+  margin: 0 0 26px;
+}
+
+.coupon-gate-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.coupon-decline-msg {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--wine);
+  font-weight: 600;
+}
+
+.coupon-grid {
+  flex: 1;
+  padding: 20px 14px 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 8px;
+}
+
+.coupon-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: 14px;
+  overflow: visible;
+  box-shadow: var(--shadow-soft);
+  color: var(--paper);
+}
+
+.coupon-card-main {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 9px 9px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px 0 0 14px;
+  overflow: hidden;
+}
+
+.coupon-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.coupon-icon svg { width: 12px; height: 12px; opacity: 0.9; }
+
+.coupon-kicker {
+  font-size: 0.48rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.coupon-valid-for {
+  font-size: 0.44rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin: 0 0 2px;
+}
+
+.coupon-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  line-height: 1.05;
+}
+
+.coupon-valid-until {
+  font-size: 0.44rem;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
+  margin: 0;
+  border-top: 1px solid rgba(255,255,255,0.25);
+  padding-top: 4px;
+  line-height: 1.25;
+}
+
+.coupon-stub {
+  flex: 0 0 34px;
+  width: 34px;
+  border-left: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 0 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.coupon-stub span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.38rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.coupon-stub strong {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+
+/* Punch-hole notches that straddle the dashed seam, like a real ticket */
+.coupon-notch {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  right: 28px;
+  z-index: 2;
+}
+
+.coupon-notch-top { top: -6px; }
+.coupon-notch-bottom { bottom: -6px; }
+
+.coupon-footnote {
+  grid-column: 1 / -1;
+  font-size: 0.66rem;
+  color: rgba(43, 35, 32, 0.5);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+/* ============================================================
+   CAKE PAGE
+   ============================================================ */
+.cake-scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 28px 60px;
+  background: radial-gradient(circle at 50% 30%, rgba(138, 97, 66, 0.16), transparent 60%), var(--paper);
+}
+
+.cake-wrap {
+  cursor: pointer;
+  animation: floatCake 3.2s ease-in-out infinite;
+  padding: 20px;
+}
+
+@keyframes floatCake {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.flame {
+  transform-origin: 100px 42px;
+  animation: flicker 0.6s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+@keyframes flicker {
+  from { transform: scale(1); }
+  to { transform: scale(1.12) rotate(-2deg); }
+}
+
+.flame.is-out {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.4);
+  animation: none;
+}
+
+.cake-tap-hint {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(43,35,32,0.45);
+  margin: 4px 0 22px;
+}
+
+.cake-title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.cake-message {
+  max-width: 320px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(43,35,32,0.75);
+  margin: 0;
+}
+
+/* ============================================================
+   CROSSWORD PAGE
+   ============================================================ */
+.xword-scene {
+  flex: 1;
+  padding: 8px 20px 60px;
+  display: flex;
+  flex-direction: column;
+}
+
+.xword-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+
+.xword-intro {
+  font-size: 0.85rem;
+  color: rgba(43,35,32,0.65);
+  margin: 0 0 18px;
+}
+
+.xword-grid-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xword-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--ink);
+  width: max-content;
+  border: 1px solid var(--ink);
+}
+
+.xword-cell {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  background: var(--cream-card);
+}
+
+.xword-cell-blank {
+  background: transparent;
+}
+
+.xword-cell.is-active {
+  background: var(--rose-soft);
+}
+
+.xword-cell.is-correct { background: #cfe3c4; }
+.xword-cell.is-incorrect { background: #f3c8c8; }
+
+.xword-num {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 0.5rem;
+  color: rgba(43,35,32,0.55);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.xword-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-transform: uppercase;
+  padding: 0;
+}
+
+.xword-input:focus { outline: 2px solid var(--wine); outline-offset: -2px; }
+
+.xword-actions {
+  margin-top: 20px;
+}
+
+.xword-message {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--wine);
+}
+
+.xword-message.is-win { color: var(--sage); }
+
+.xword-clues {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.xword-clue-col h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+  color: var(--wine);
+}
+
+.xword-clue-col ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xword-clue-col li {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+  color: rgba(43,35,32,0.8);
+}
+
+.clue-num {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+/* ============================================================
+   ABOUT SECTION — below the tile grid on the home page
+   ============================================================ */
+.about-section {
+  padding: 56px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  background: var(--paper-deep);
+}
+
+.about-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.about-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-block-alt { flex-direction: column; }
+
+.about-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(43, 35, 32, 0.45);
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(43, 35, 32, 0.04),
+    rgba(43, 35, 32, 0.04) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  border: 1.5px dashed rgba(43, 35, 32, 0.25);
+  border-radius: var(--radius-m);
+}
+
+.about-copy { max-width: 440px; }
+
+.about-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.9rem;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.about-body {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(43, 35, 32, 0.72);
+  margin: 0;
+}
